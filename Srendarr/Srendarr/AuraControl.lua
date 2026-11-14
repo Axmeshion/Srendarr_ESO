@@ -531,6 +531,8 @@ do ------------------------
     Srendarr.OnPlayerActivatedAlive = function ()
         if Srendarr.SampleAurasActive then return end
 
+        Srendarr:SyncGrimTracker()
+
         playerName = zo_strformat('<<t:1>>', GetUnitName('player'))
         local activeAuras = {}
         local sourceCast
@@ -550,14 +552,15 @@ do ------------------------
                 end
 
                 if grimBase[id] ~= nil then -- reset grim tracker/proc on loading as game now drops aura (Phinix)
-                    Srendarr.db.grimTracker[id].stacks = 0
-                    aura:Update(aura.start, aura.finish, 0, true)
-                    if Srendarr.db.grimTracker[id].slot and Srendarr.db.grimTracker[id].slot ~= 0 then
-                        local bSlot = Srendarr.db.grimTracker[id].slot
-                        local bState = GetActiveHotbarCategory()
-                        Srendarr.OnActionSlotUpdated(bSlot, bState)
-                    end
+                    aura:Update(aura.start, aura.finish, Srendarr.db.grimTracker[id].stacks, true)
                 end
+            end
+        end
+
+        local bState = GetActiveHotbarCategory()
+        for _, tracker in pairs(Srendarr.db.grimTracker) do
+            if tracker.slot and tracker.slot ~= 0 then
+                Srendarr.OnActionSlotUpdated(tracker.slot, bState)
             end
         end
 

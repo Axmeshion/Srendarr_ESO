@@ -42,8 +42,8 @@ local ZOSName = function (abilityID) return zo_strformat('<<t:1>>', GetAbilityNa
 
 Srendarr.name = 'Srendarr'
 Srendarr.slash = '/srendarr'
-Srendarr.version = '2.5.51'
-Srendarr.addonVersion = 2551
+Srendarr.version = '2.5.52'
+Srendarr.addonVersion = 2552
 Srendarr.fversion = 2.549
 Srendarr.versionDB = 3
 
@@ -98,6 +98,8 @@ function Srendarr.OnInitialize(code, addon)
     if (not Srendarr.db.useAccountWide) then -- not using global settings, generate (or load) character specific settings
         Srendarr.db = ZO_SavedVars:NewCharacterIdSettings('SrendarrDB', Srendarr.versionDB, nil, Srendarr:GetDefaults())
     end
+
+    Srendarr:SyncGrimTracker()
 
     local displayBase
 
@@ -831,6 +833,13 @@ do
         local bCat = GetActiveHotbarCategory()
         if bSlot and bCat and bSlot ~= 0 then
             Srendarr.OnActionSlotUpdated(bSlot, bCat)
+        end
+    end
+
+    function Srendarr:SyncGrimTracker()
+        for abilityOffset in pairs(grimBase) do
+            local gameStacks = Srendarr.GetGrimBuffStacks('player', abilityOffset)
+            self.db.grimTracker[abilityOffset].stacks = gameStacks or 0
         end
     end
 end
