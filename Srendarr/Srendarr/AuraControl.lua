@@ -531,8 +531,6 @@ do ------------------------
     Srendarr.OnPlayerActivatedAlive = function ()
         if Srendarr.SampleAurasActive then return end
 
-        Srendarr:SyncGrimTracker()
-
         playerName = zo_strformat('<<t:1>>', GetUnitName('player'))
         local activeAuras = {}
         local sourceCast

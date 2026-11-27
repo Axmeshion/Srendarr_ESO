@@ -42,7 +42,7 @@ local ZOSName = function (abilityID) return zo_strformat('<<t:1>>', GetAbilityNa
 
 Srendarr.name = 'Srendarr'
 Srendarr.slash = '/srendarr'
-Srendarr.version = '2.5.52'
+Srendarr.version = '2.5.52f'
 Srendarr.addonVersion = 2552
 Srendarr.fversion = 2.549
 Srendarr.versionDB = 3
@@ -208,6 +208,8 @@ function Srendarr.GetRotPOIcon()
 end
 
 function Srendarr.PlayerLoaded(_, initial)
+    -- Zone activation clears Grim Focus stacks; reset before the delayed equipment rescan.
+    Srendarr:ResetGrimTracker()
     Srendarr.OnEquipChange()
 end
 
@@ -840,6 +842,13 @@ do
         for abilityOffset in pairs(grimBase) do
             local gameStacks = Srendarr.GetGrimBuffStacks('player', abilityOffset)
             self.db.grimTracker[abilityOffset].stacks = gameStacks or 0
+        end
+    end
+
+    function Srendarr:ResetGrimTracker()
+        for abilityOffset in pairs(grimBase) do
+            self.db.grimTracker[abilityOffset].stacks = 0
+            Srendarr.GrimStackCheck(0, abilityOffset)
         end
     end
 end
