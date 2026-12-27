@@ -738,6 +738,34 @@ do
         )
     end
 
+    local function ResetGrimSlot(slot, cBar)
+        if (slot ~= grimSlot) or (cBar ~= grimSet) then return end
+
+        Srendarr:ProcAnimationStop(slot)
+
+        local resetAuras = {}
+        for id in pairs(grimBase) do
+            local tracker = Srendarr.db.grimTracker[id]
+            if tracker and tracker.slot == slot then
+                resetAuras[id] = true
+                tracker.stacks = 0
+                tracker.slot = 0
+            end
+        end
+
+        for _, auras in pairs(auraLookup) do
+            for id, aura in pairs(auras) do
+                if resetAuras[id] then
+                    aura:Release()
+                end
+            end
+        end
+
+        grimMorph = 0
+        grimStacks = 0
+        grimSlot = 0
+    end
+
     function Srendarr.OnActionSlotUpdated(slot, cBar)
         if not slot or (slot < 3 or slot > 8) then return end -- abort if not a main ability (or ultimate)
 
@@ -745,23 +773,7 @@ do
         abilityID = GetSlotBoundAbilityId(slot, cBar)
 
         if abilityID == 0 then                               -- avoid showing proc on empty slots (Phinix)
-            if (slot == grimSlot) and (cBar == grimSet) then -- handles clearing procs and resetting aura when dragging Grim Focus off the bar (Phinix)
-                Srendarr:ProcAnimationStop(slot)
-                for _, auras in pairs(auraLookup) do
-                    for id, aura in pairs(auras) do
-                        if grimBase[id] then
-                            if Srendarr.db.grimTracker[id].slot == slot then
-                                aura:Release()
-                                grimMorph = 0
-                                grimStacks = 0
-                                grimSlot = 0
-                                Srendarr.db.grimTracker[id].stacks = 0
-                                Srendarr.db.grimTracker[id].slot = 0
-                            end
-                        end
-                    end
-                end
-            end
+            ResetGrimSlot(slot, cBar)
             slotData[slot].abilityID = 0
             Srendarr:ProcAnimationStop(slot)
             return
@@ -769,20 +781,7 @@ do
 
         -- handles clearing procs and resetting aura when dragging another ability onto Grim Focus' slot (Phinix)
         if (slot == grimSlot and cBar == grimSet) and (grimBar[abilityID] == nil or grimBar[abilityID].aID ~= grimMorph) then
-            for _, auras in pairs(auraLookup) do
-                for id, aura in pairs(auras) do
-                    if grimBase[id] then
-                        if Srendarr.db.grimTracker[id].slot == slot then
-                            aura:Release()
-                            grimMorph = 0
-                            grimStacks = 0
-                            grimSlot = 0
-                            Srendarr.db.grimTracker[id].stacks = 0
-                            Srendarr.db.grimTracker[id].slot = 0
-                        end
-                    end
-                end
-            end
+            ResetGrimSlot(slot, cBar)
         end
 
         local isGrimTracker = grimBar[abilityID] ~= nil
